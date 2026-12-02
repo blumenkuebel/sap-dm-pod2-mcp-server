@@ -147,6 +147,7 @@ export function registerRestApiTools(server: FastMCP): void {
         } catch (e) {
           throw new Error(
             `[Error: failed to slice endpoint "${endpoint}" from ${foundFileBase}: ${(e as Error).message}]`,
+            { cause: e },
           );
         }
       }

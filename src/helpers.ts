@@ -768,7 +768,7 @@ export function nearUi5Candidates(spec: Ui5LibSpec, target: string): string[] {
   for (const s of spec.symbols) {
     if (!s.name) continue;
     const ln = s.name.toLowerCase();
-    let score = 0;
+    let score: number;
     if (ln === lower) score = 1000;
     else if (ln.endsWith(lower)) score = 500;
     else if (ln.includes(lower)) score = 100;
