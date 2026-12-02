@@ -211,6 +211,13 @@ Module path: \`${nsPath}/action/${actionName}\`
         required: false,
       },
       { name: "description", description: "Short description of the extension's purpose", required: false },
+      {
+        name: "widgetType",
+        description:
+          "Widget subtype: ControlWidget | LayoutWidget | TableWidget | ContentHandler (default: LayoutWidget)",
+        required: false,
+        enum: ["ControlWidget", "LayoutWidget", "TableWidget", "ContentHandler"],
+      },
     ],
     load: async ({ namespace, pluginName, description, widgetType }) => {
       // If namespace or pluginName not provided, instruct agent to read from template
