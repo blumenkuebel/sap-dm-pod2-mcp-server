@@ -106,6 +106,8 @@ npm run check-ui5-api-freshness
 SAP_API_HUB_KEY=<key> SAP_API_HUB_COOKIE='<cookie>' npm run fetch-rest-specs
 
 # Fetch MDO metadata + generate index:
+# NOTE: https://api.<region> points to the PRODUCTION system.
+#       For a test-system token use https://api.test.<region> instead.
 SAP_DM_TOKEN=<token> curl -H "Authorization: Bearer $SAP_DM_TOKEN" \
   "https://api.<region>.dmc.cloud.sap/dmci/v4/extractor/\$metadata" \
   -o docu/sap-dm-mdo-specs/metadata.xml
