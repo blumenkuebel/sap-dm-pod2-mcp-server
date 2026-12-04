@@ -12,3 +12,19 @@
 | `passUserId` | boolean | No | Causes Process Engine to pass user ID in the request header to DME services. For PODs this is always set to true. |
 | `sourceName` | string | No | The name of the source system that triggered the process. For PODs this is the name of the POD. |
 | `parameters` | Object.<string, any> | Yes | Parameters to be passed to the production process. |
+
+## Methods
+
+### (async) start (oRequest) → {Promise.<any>}
+
+Starts the production process identified by `oRequest.key`.
+
+**Parameters:**
+
+| Name | Type | Optional | Description |
+|------|------|----------|-------------|
+| `oRequest` | sap.dm.dme.pod2.api.internal.processengine | No | The process engine request (see Properties above). |
+
+**Returns:** Promise.<any> - Return value depends on `oRequest.async`:
+- **`async: false`** — resolves to the production process output object **directly**. Custom output fields are top-level properties of the returned object; there is no wrapper. Example: `const oResponse = await ApiClient.internal.processengine.start(request); oResponse.ValidationResults; oResponse.DefaultSettings; oResponse.Coverage`.
+- **`async: true`** — resolves to a process-information object immediately after the process is started (before it completes).
