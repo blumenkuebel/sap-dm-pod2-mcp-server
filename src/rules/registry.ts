@@ -1449,6 +1449,21 @@ export const RULES: Rule[] = [
     },
   },
   {
+    id: "M85",
+    title: "Unused i18n bundle keys — defined in .properties but never referenced in code",
+    category: "i18n",
+    anchor: "mistake-85-unused-i18n-bundle-keys--defined-in-properties-but-never-referenced-in-code",
+    severity: "warning",
+    auditList: "none",
+    downgradable: true,
+    severityReason:
+      "Dead bundle keys are waste and obscure intent; not a runtime break. Systemic case (many keys unused + hardcoded literals) escalates to Error via Phase 3b sweep.",
+    provenance: {
+      status: "inferred",
+      source: "Best-practice i18n hygiene; no SAP doc explicitly enumerates this.",
+    },
+  },
+  {
     id: "HTML5-CHART",
     title: "HTML5 migration residue: CHART",
     category: "html5-migration",

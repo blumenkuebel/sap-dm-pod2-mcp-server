@@ -25,11 +25,11 @@ symbol.
 | Status | Count |
 |---|---:|
 | ✅ verified | 85 |
-| 🧩 inferred | 0 |
+| 🧩 inferred | 1 |
 | ❓ unverified | 0 |
-| **total** | **85** |
+| **total** | **86** |
 
-**🧩 inferred (confirm against SAP docs or demote):** —
+**🧩 inferred (confirm against SAP docs or demote):** M85
 
 **❓ unverified (cite a source or re-test):** 
 
@@ -118,6 +118,7 @@ swept under Errors yet be Warning-grade, e.g. M66/M70/M72).
 | [M80](common-mistakes-lifecycle.md#mistake-80-mutating-another-widgets-controls-or-state-setvisiblesetenabledsetselectedsetvalue-force-enable-data-tagging---) | Mutating another widget's controls or state (`setVisible`/`setEnabled`/`setSelected`/`setValue`, force-enable, data-tagging) | lifecycle | 🔴 Error | **no** | ✅ verified — POD 2.0 widget boundary contract: each widget is the single writer of its own controls' state |
 | [M81](common-mistakes-lifecycle.md#mistake-81-firing-synthetic-events--simulating-dom-interaction-on-another-widgets-controls---) | Firing synthetic events / simulating DOM interaction on another widget's controls | lifecycle | 🔴 Error | **no** | ✅ verified — POD 2.0 widget boundary contract: business operations must use the public API/Action, not counterfeit events |
 | [M84](common-mistakes-lifecycle.md#mistake-84-mutable-instance-state-on-public-this_x-fields-instead-of-true-private--fields---) | Mutable instance state on public `this._x` fields instead of true-private `#` fields | lifecycle | ⚠️ Warning | yes | ✅ verified — POD2 framework: widget/Widget.js#Widget · 📄 source-verified |
+| [M85](common-mistakes-i18n.md#mistake-85-unused-i18n-bundle-keys--defined-in-properties-but-never-referenced-in-code) | Unused i18n bundle keys — defined in .properties but never referenced in code | i18n | ⚠️ Warning | yes | 🧩 inferred — Best-practice i18n hygiene; no SAP doc explicitly enumerates this. |
 | HTML5-CHART | HTML5 migration residue: CHART | html5-migration | 🔴 Error | yes | ✅ verified — html5-migration-guide.md Golden Rule 2: every Chart.js/d3/plotly/echarts call must be replaced with sap.suite.ui.microchart / sap.viz.ui5.controls.VizFrame |
 | HTML5-CHART-SCRIPT-TAG | HTML5 migration residue: CHART-SCRIPT-TAG | html5-migration | 🔴 Error | yes | ✅ verified — html5-migration-guide.md Golden Rule 2 + M11 (Third-Party Library Loading): <script src=...> is incompatible with AMD/sap.ui.define |
 | HTML5-EMOJI-ICON | HTML5 migration residue: EMOJI-ICON | html5-migration | ⚠️ Warning | yes | ✅ verified — html5-migration-guide.md Golden Rule 9: every emoji glyph becomes sap-icon:// + sap.ui.core.ValueState for color |

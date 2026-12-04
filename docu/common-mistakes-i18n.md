@@ -227,3 +227,92 @@ grep -nE "[^']'[^']" i18n/*.properties | grep -v "'\{" | grep -v "'\}"
 ---
 
 ---
+
+## Mistake #85: Unused i18n Bundle Keys — Defined in `.properties` but Never Referenced in Code
+
+**Error**: An i18n key exists in `i18n.properties` but is never referenced anywhere in the extension's JavaScript files.
+
+**Found in**: `i18n.properties` (and locale bundles) in any widget, action, context, or utility.
+
+**Two forms to distinguish:**
+
+1. **Purely orphaned key** — the key was defined but the corresponding `getI18nText()` call was never added, or it was removed during a refactor without cleaning up the bundle.
+2. **Bypassed key** — the key was defined with the right intent, but the developer ended up hardcoding the same text as an English literal (e.g. `setText("No SFC selected")`). The bundle key is unreachable by design and the UI is not translatable.
+
+Both forms are waste; the second is more serious (classified as a systemic i18n error when widespread — see [Phase 3b systemic i18n sweep](validate-project-instructions.md#phase-3b--best-practice-pattern-audit-structural-comparison-against-reference-examples)).
+
+### Detection — Two-Step Cross-Reference
+
+There are four consumption patterns that can reference a bundle key — a naive grep for only `getI18nText("key")` misses the other three:
+
+| Pattern | Example |
+|---|---|
+| A — `getI18nText` call | `this.getI18nText("msg.noSfcSelected")` |
+| B — direct `getText` call | `SoundAlertWidget.#oI18nModel.getText("soundAlert.displayName")` |
+| C — view binding expression | `new Text({ text: "{i18nHelloWorld>greeting}" })` |
+| D — constant value (indirect lookup) | `static msg = Object.freeze({ NO_SFC: "msg.noSfcSelected" })` |
+
+A single comprehensive grep covers A, B, and D (the key appears as a quoted string in all three). Pattern C requires a separate binding grep.
+
+```bash
+# Step 1 — extract all defined keys from the default bundle
+grep -E '^[^#[:space:]]' i18n/i18n.properties | cut -d= -f1 | sed 's/[[:space:]]*$//'
+
+# Step 2 — for each key, check if it appears as a quoted string in any JS file
+# (covers Patterns A, B, D)
+grep -rn "\"${key}\"" widget/ action/ context/ util/ plugin/ 2>/dev/null | wc -l
+
+# Step 2b — also check for the view-binding form (Pattern C)
+grep -rn ">${key}[\"'}]" widget/ action/ context/ util/ plugin/ 2>/dev/null | wc -l
+```
+
+A key where **both counts are 0** is unused (or accessed only via a computed string — a rare anti-pattern that static grep cannot catch).
+
+**Full audit in one pass:**
+
+```bash
+while IFS= read -r key; do
+  a=$(grep -rn "\"${key}\"" widget/ action/ context/ util/ plugin/ 2>/dev/null | wc -l | tr -d ' ')
+  b=$(grep -rn ">${key}[\"'}]" widget/ action/ context/ util/ plugin/ 2>/dev/null | wc -l | tr -d ' ')
+  total=$(( a + b ))
+  [ "$total" -eq 0 ] && echo "UNUSED: $key"
+done < <(grep -E '^[^#[:space:]]' i18n/i18n.properties | cut -d= -f1 | sed 's/[[:space:]]*$//')
+```
+
+### Edge Case — Indirect Lookup via Constants (Coating Pattern)
+
+The Coating reference extension stores key names as frozen constant values:
+
+```javascript
+// CoatingContext.js
+static msg = Object.freeze({
+    NO_SFC_SELECTED: "msg.noSfcSelected",
+});
+// Caller:
+this.getI18nText(CoatingContext.msg.NO_SFC_SELECTED)
+```
+
+Here, `grep -rn '"msg.noSfcSelected"'` **does** find a match — in `CoatingContext.js` where the string is the frozen constant's value. The two-step grep above handles this correctly.
+
+### Severity
+
+| Situation | Severity |
+|---|---|
+| A few orphaned keys, no hardcoded literals | ⚠️ Warning (M85) — list each unused key |
+| Many unused keys AND widespread hardcoded literals AND/OR no locale bundles | ❌ Error — consolidated finding per Phase 3b escalation rule |
+
+### Prevention
+
+- Remove bundle keys when you refactor away their callers.
+- When reserving a key for a future feature, add a `// validate: ignore — reserved for X` comment near the key's intended call site.
+- Run the two-step audit before every release.
+
+### Related
+
+- [Mistake #30: Wrong German i18n](#mistake-30-wrong-german-i18n--sfc-instead-of-psn---)
+- [Mistake #40: Unescaped Curly Braces and Single Quotes in i18n Properties](#mistake-40-unescaped-curly-braces-and-single-quotes-in-i18n-properties)
+- [Phase 3b — Systemic i18n sweep](validate-project-instructions.md#phase-3b--best-practice-pattern-audit-structural-comparison-against-reference-examples)
+
+---
+
+---
