@@ -70,6 +70,8 @@ export interface Rule {
   /** One-line justification against the Classification Criteria. */
   severityReason: string;
   provenance: { status: ProvenanceStatus; source?: string };
+  /** External reference URLs that back up this rule (UI5 docs, SAP Help, design principles). */
+  externalRefs?: Array<{ title: string; url: string }>;
   /** Tier-A fact verification (machine-checkable) or a Tier-B method tag. */
   verification?: Verification;
   /** Version lifecycle — set when a rule becomes obsolete/changed in a newer release. */
@@ -1290,6 +1292,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: api/RestClient.js#RestClient.fetch",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -1307,6 +1312,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "get_api_doc PodContext — shared-context getter/subscribe surface" },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
   },
   {
     id: "M75",
@@ -1321,6 +1329,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: runtime/PodRuntime.js#PodRuntime.createWidget + PodRuntime.#f",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -1337,6 +1348,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "get_api_doc PodContext §getWhenAvailable/§subscribe" },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
   },
   {
     id: "M77",
@@ -1353,6 +1367,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD 2.0 extension guidelines: §0 Prime Directive at DOM level — raw DOM bypasses UI5 control tree",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { title: "SAPUI5 Best Practices for Control Development", url: "https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712" },
+    ],
     verification: {
       method: "convention",
       note: "Hand-built DOM elements (document.createElement, el.style.cssText, appendChild) are outside the UI5 control tree. They ignore Fiori theming, bypass onExit cleanup, break POD Designer preview, violate CSP, and reinvent — worse — what standard controls already provide (e.g. sap.m.BusyDialog for blocking overlays).",
@@ -1373,6 +1391,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "Browser security model: mutating XMLHttpRequest.prototype/window.fetch affects all consumers page-wide",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { title: "SAPUI5 Best Practices for Control Development", url: "https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712" },
+    ],
     verification: {
       method: "convention",
       note: "Monkey-patching XMLHttpRequest.prototype or window.fetch mutates browser-wide state from one widget. Multiple instances or extensions doing the same corrupt each other. Restoration is fragile. The correct pattern is using RestClient / fetch directly in the extension's own code and reading the returned result.",
@@ -1390,6 +1412,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "get_api_doc PodContext + basics.md §0 widget boundary" },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
   },
   {
     id: "M80",
@@ -1406,6 +1431,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD 2.0 widget boundary contract: each widget is the single writer of its own controls' state",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
     verification: {
       method: "convention",
       note: "POD 2.0 architecture: each widget owns its controls. Cross-widget state mutation (setSelected/setValue on a foreign control) desyncs the owner's backing model from the control state, and force-enabling a disabled control bypasses the validation guard that disabled it.",
@@ -1424,6 +1452,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD 2.0 widget boundary contract: business operations must use the public API/Action, not counterfeit events",
     },
+    externalRefs: [
+      { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+    ],
     verification: {
       method: "convention",
       note: "Firing oTable.fireSelectionChange / oButton.firePress / getDomRef().click() on a foreign widget's controls lies to that control's owner — the handler runs with hand-crafted parameters that may not match real state. The correct trigger for a cross-widget operation is the POD 2.0 Action API.",

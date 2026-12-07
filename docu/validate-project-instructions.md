@@ -568,8 +568,10 @@ When the gate fails, this exact verdict line MUST appear in **two** places:
    ❌ ARCHITECTURAL CONFORMANCE: interceptor / rogue-automation pattern — not a conformant POD2 widget
       (M73–M81: <list the IDs that fired>). This extension drives/observes the standard POD UI, other
       widgets' controls, and browser globals instead of using PodContext, the API clients, the widget
-      lifecycle, and standard controls. A green surface-level result does NOT make it ready.
-      Re-architect per the cited mistakes before upload.
+      lifecycle, and standard controls. Each flagged pattern depends on undocumented implementation
+      details outside SAP's public API stability guarantee — a framework update may silently break
+      these without a migration path (high upgrade risk; see §8 references). A green surface-level
+      result does NOT make it ready. Re-architect per the cited mistakes before upload.
    ```
 
 2. As the **first line of the Phase 6 chat summary**, before the verdict/counts.
@@ -740,6 +742,9 @@ When the gate fails, also insert this block **above** the Summary heading (befor
 ```markdown
 > ❌ **ARCHITECTURAL CONFORMANCE FAILED** — interceptor / rogue-automation pattern
 > ({comma-separated Mx}: {one-line each}).
+> Each flagged pattern depends on undocumented implementation details outside SAP's public API
+> stability guarantee — a framework update may silently break these without a migration path
+> (high upgrade risk; see §8 references).
 > A green surface-level result does NOT make it upload-ready. Re-architect per the cited mistakes.
 ```
 
@@ -759,6 +764,15 @@ Use this template for **every** finding in §1, §1b, §1c. Number errors sequen
 
 {One-paragraph description of what was found, with an inline code snippet showing the offending lines.}
 
+**Official alternative:** {For M73–M81: the documented API, lifecycle hook, or standard control SAP
+provides — see lookup table below. Omit for findings where no structured alternative exists.}
+
+**Why the alternative may have been insufficient:** {One sentence only — if a known limitation of the
+official API may have driven the non-standard choice; omit this field entirely otherwise.}
+
+**Reference:** {For M73–M81: include the URLs from the lookup table below as inline markdown links.
+For other rules: include any URL from provenance if present; omit this field if no URL exists.}
+
 **Why it's wrong:** {One or two sentences — the concrete runtime or architectural consequence.}
 
 **Solution options:**
@@ -776,6 +790,22 @@ Icon mapping:
 | Error (Auto-fixable) | 🔴 |
 | Warning | ⚠️ |
 | Info | ℹ️ |
+
+#### M73-M81 official alternatives and references
+
+Use the values in this table to populate **Official alternative** and **Reference** for every M73–M81 finding.
+
+| Rule | Official alternative | Reference |
+|------|---------------------|-----------|
+| M73 | `RestClientFactory` / `ApiClient` (typed HTTP client wrappers from the POD2 framework) | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M74 | `PodContext.getState()` / `PodContext.subscribe()` for shared context access | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M75 | Widget lifecycle callbacks (`onBeforeRenderingPlugin`, `onAfterRenderingPlugin`) | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M76 | `PodContext.subscribe()` for event-driven coordination; `onPluginButtonPress` for user-triggered flows | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M77 | Standard SAPUI5 controls (`sap.m.*`, `sap.ui.layout.*`) declared in the XML view | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), [SAPUI5 Best Practices for Control Development](https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712) |
+| M78 | `RestClientFactory` for HTTP; `sap.ui.core.EventBus` for cross-widget events | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), [SAPUI5 Best Practices for Control Development](https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712) |
+| M79 | `PodContext.getState()` or `PodEventBus` to read shared state | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M80 | No documented alternative — mutation of another widget's controls is architecturally unsupported | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M81 | `PodEventBus` / `PodContext.publish()` for triggering behavior in other widgets | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
 
 For **info-only / accepted-deviation findings** (Rule 1 markers), add:
 
@@ -822,6 +852,8 @@ and emit them as a single table. One row per distinct source. Sort by doc name, 
 Rules: every `common-mistakes-*.md` rule cited in §1/§1b/§1c, every pattern doc referenced in
 "Solution options", and every `get_rest_api` / `get_api_doc` call used in §2/§3 must appear here.
 Merge multiple rules from the same file into one row (comma-separate the rule IDs).
+Every external URL cited in a **Reference:** field must also appear in §8 as a row:
+`| [title](url) | — | ERROR/WARN-n — brief description |`
 If no external references were cited, write `— no external references —`.
 
 ---

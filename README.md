@@ -49,7 +49,7 @@ Built with [FastMCP](https://github.com/punkpeye/fastmcp) — supports both **HT
 | `list_mdo_entities` | List SAP DM MDO Extractor OData V4 entities *(requires fetched specs)* |
 | `get_mdo_entity` | Full property list for an MDO entity |
 | `search_mdo_entities` | Search MDO entity definitions |
-| `validate_project` | Validate a POD2 extension against all standards |
+| `validate_project` | Validate a POD2 extension; architectural findings (M73–M81) include official API alternatives, upgrade-risk framing, and direct SAP/UI5 source references |
 | `search_all` | Cross-area search: pattern docs + API specs + REST specs |
 
 ---

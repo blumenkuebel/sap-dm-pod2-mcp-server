@@ -60,7 +60,9 @@ export async function buildMarkdown() {
     const vbadge = r.verification?.checks?.length ? ` · 🔧 machine-checked (${r.verification.method})` : "";
     const fsbadge = r.verification?.method === "framework-source" ? " · 📄 source-verified" : "";
     const lbadge = r.lifecycle && r.lifecycle.status !== "current" ? ` · ⛔ ${r.lifecycle.status}` : "";
-    return `| ${idLink} | ${cell(r.title)} | ${r.category} | ${sevIcon[r.severity]} | ${down} | ${provIcon[r.provenance.status]}${src}${vbadge}${fsbadge}${lbadge} |`;
+    const refLinks = (r.externalRefs ?? []).map((ref) => `[${ref.title}](${ref.url})`).join(", ");
+    const refStr = refLinks ? ` · 🔗 ${refLinks}` : "";
+    return `| ${idLink} | ${cell(r.title)} | ${r.category} | ${sevIcon[r.severity]} | ${down} | ${provIcon[r.provenance.status]}${src}${vbadge}${fsbadge}${lbadge}${refStr} |`;
   });
 
   const machineChecked = rules.filter((r) => r.verification?.checks?.length).length;
