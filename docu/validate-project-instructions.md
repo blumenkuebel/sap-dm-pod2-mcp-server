@@ -173,10 +173,11 @@ Use these test-questions to assign or verify every finding's severity:
 - **ℹ️ Info** — code is correct and will stay correct; improvement is for maintainability or style
   only.
 
-> **Provenance caveat.** `rules-registry.md` records each rule's grounding. When you cite a rule whose
-> provenance is `inferred` (derived from the reference examples) or `unverified` (no cited SAP source
-> yet), report the finding with a short caveat that the rule is not SAP-confirmed, so the user can weigh
-> it. A `verified` rule needs no caveat.
+> **Provenance caveat.** `rules-registry.md` records each rule's grounding. Copy that grounding into the
+> **`Confidence:`** field of every finding (see the §5d template): `✅ verified`, `🧩 inferred`, or
+> `❓ unverified`. When it is `🧩 inferred` (derived from the reference examples) or `❓ unverified` (no
+> cited SAP source yet), add a short half-sentence that the rule is not SAP-confirmed, so the user can
+> weigh it. A `✅ verified` rule needs no extra caveat.
 
 ### Errors (must-fix — these are broken in current SAP DM)
 
@@ -750,6 +751,33 @@ When the gate fails, also insert this block **above** the Summary heading (befor
 
 ---
 
+### 5c-2) §0 Priority Action Plan (Fix First)
+
+Immediately **after** the Summary block and **before** §1, emit a `## §0 Priority Action Plan — Fix First`
+section. It is an **index**, not new analysis — every line points back to a detailed finding in §1/§1b.
+List the work in the exact order the user should tackle it:
+
+```markdown
+## §0 Priority Action Plan — Fix First
+
+Work top to bottom:
+
+1. 🚨 {Architectural Conformance Gate — ONLY when Phase 3d FAILS: "Re-architect per M73–M81 before anything else" (Aufwand: re-architect)}
+2. 🔴 {Errors (Hard) — block upload: ERROR-n · {M-code} · `file:line` · (Aufwand: trivial | moderat | re-architect)}
+3. 🔴 {Errors (Auto-fixable) — mechanical, see §6: ERROR-n · {M-code} · `file:line` · (Aufwand: trivial)}
+4. ⚠️ {Warnings — review before production: WARN-n · {M-code} · `file:line` · (Aufwand: …)}
+5. ℹ️ {Info — optional, maintainability/style: INFO-n · {M-code}}
+```
+
+Rules:
+- Each line carries an **effort tag** `(Aufwand: trivial | moderat | re-architect)`. Heuristic:
+  `trivial` = auto-fixable; `moderat` = manual, local fix; `re-architect` = gate failure or any structural
+  M73–M81 finding.
+- If a tier is empty, write the tier line with `— none —`.
+- Do not re-describe findings here — just ID, M-code, location, effort. The full entry lives in §1/§1b.
+
+---
+
 ### 5d) Finding format
 
 Use this template for **every** finding in §1, §1b, §1c. Number errors sequentially per section
@@ -758,9 +786,10 @@ Use this template for **every** finding in §1, §1b, §1c. Number errors sequen
 ```markdown
 ### {icon} {TYPE}-{n} · {M-code} — {Short title}
 
-**File:** `{relative/path/to/file.js}:{line}` {(+ additional locations if >1)}  
+**File:** `{relative/path/to/file.js}:{line}` {· {N} occurrences: `:line2`, `:line3`, … — only if the same M-code fires more than once in this file}  
 **Severity:** {Error (Hard) | Error (Auto-fixable) | Warning | Info}  
-**Rule:** {doc name, e.g. `common-mistakes-lifecycle.md` #M80}
+**Rule:** {doc name, e.g. `common-mistakes-lifecycle.md` #M80}  
+**Confidence:** {✅ verified | 🧩 inferred | ❓ unverified — copy the Provenance value for this M-code from `rules-registry.md`}
 
 {One-paragraph description of what was found, with an inline code snippet showing the offending lines.}
 
@@ -779,8 +808,15 @@ For other rules: check `rules-registry.md` for externalRefs. Include URL refs as
 - {Option A — preferred approach}
 - {Option B — if applicable}
 
+**Working example:** {If one of the bundled reference extensions demonstrates the correct counter-pattern, cite it: `get_example({ plugin: "Customer.Coating" })` → `widget/CoatingWidget.js`. Use only a real plugin/file from `Customer.Coating`, `Customer.HelloWorld`, `Customer.TableView`, `Customer.Utils`, `Customer.SoundAlert` — never an invented path. Omit the field if no example fits.}
+
 **Auto-fixable:** {YES · `before → after` snippet / NO}
 ```
+
+**Grouping rule — one finding per (M-code × file).** If the same M-code fires on multiple lines of the
+**same** file, emit **one** finding and list every location in the `**File:**` line with an occurrence
+count — do NOT emit duplicate findings for the same code in the same file. The same M-code in a
+**different** file is a separate finding.
 
 Icon mapping:
 
@@ -821,6 +857,7 @@ For **info-only / accepted-deviation findings** (Rule 1 markers), add:
 Emit sections in this order. Always include every section header; write `— no findings —` when empty.
 
 ```
+§0    Priority Action Plan   (Fix-First index — right after Summary, before §1)
 §1    Common Mistakes        (Errors first, then Warnings, then Info; M73–M81 belong here as Errors)
 §1b   Best-Practice Pattern Compliance
 §1c   HTML5 Residue
@@ -847,11 +884,12 @@ and emit them as a single table. One row per distinct source. Sort by doc name, 
 | `pod2-public-api-pattern.md` | §RestClient + ApiPaths | WARN-1 — correct REST client usage |
 | `subscribe-patterns.md` | §PodContext.subscribe | WARN-2 — subscribe/unsubscribe lifecycle |
 | `get_rest_api({ serviceName: "…" })` | — | §2 REST API version audit |
+| `get_example({ plugin: "Customer.Coating" })` | — | ERROR-2 — correct PodContext counter-pattern |
 ```
 
 Rules: every `common-mistakes-*.md` rule cited in §1/§1b/§1c, every pattern doc referenced in
-"Solution options", and every `get_rest_api` / `get_api_doc` call used in §2/§3 must appear here.
-Merge multiple rules from the same file into one row (comma-separate the rule IDs).
+"Solution options", and every `get_rest_api` / `get_api_doc` / `get_example` call used in §2/§3 or in a
+**Working example:** field must appear here. Merge multiple rules from the same file into one row (comma-separate the rule IDs).
 Every external URL cited in a **Reference:** field must also appear in §8 as a row:
 `| [title](url) | — | ERROR/WARN-n — brief description |`
 If no external references were cited, write `— no external references —`.
@@ -869,7 +907,7 @@ documents a `fetch`/XHR to a SAP DM endpoint.
 
 ## Phase 6 — Chat Summary
 
-Post short summary: verdict + counts + top-3 must-fix + auto-fixable count + pointer to report file. **When the Phase 3d gate FAILS, the FIRST line of the summary is the Architectural Conformance verdict** (`❌ interceptor / rogue-automation pattern — not a conformant POD2 widget (M73–M81: …)`), before the counts.
+Post short summary: verdict + counts + the top of the §0 Priority Action Plan (Gate → Errors → Warnings order; name the top-3 must-fix items) + auto-fixable count + pointer to report file. **When the Phase 3d gate FAILS, the FIRST line of the summary is the Architectural Conformance verdict** (`❌ interceptor / rogue-automation pattern — not a conformant POD2 widget (M73–M81: …)`), before the counts.
 
 ---
 
