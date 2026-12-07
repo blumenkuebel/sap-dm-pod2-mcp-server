@@ -13,6 +13,13 @@ export type ProvenanceStatus = "verified" | "inferred" | "unverified";
 export type AuditList = "errors" | "warnings" | "info" | "html5" | "none";
 export type RuleCategory = "setup" | "lifecycle" | "imports" | "ui" | "config" | "data" | "i18n" | "html5-migration";
 
+/** Structured external citation for a rule — HTTP URL, POD2 API doc, SAPUI5 API, or SAP DM REST API. */
+export type ExternalRef =
+  | { kind?: "url";      title: string; url: string }         // HTTP link (backward-compatible, kind optional)
+  | { kind: "api-doc";   title: string; name: string }        // → get_api_doc({ name })
+  | { kind: "ui5-api";   title: string; symbol: string }      // → get_ui5_api({ symbol })
+  | { kind: "rest-api";  title: string; service: string };    // → get_rest_api({ serviceName }) or search_rest_apis when empty
+
 // --- Fact verification (Tier A = machine-checkable against the bundled specs) ---
 export type SpecCheck =
   | { kind: "ui5SymbolExists"; symbol: string; present: boolean }
@@ -71,7 +78,7 @@ export interface Rule {
   severityReason: string;
   provenance: { status: ProvenanceStatus; source?: string };
   /** External reference URLs that back up this rule (UI5 docs, SAP Help, design principles). */
-  externalRefs?: Array<{ title: string; url: string }>;
+  externalRefs?: ExternalRef[];
   /** Tier-A fact verification (machine-checkable) or a Tier-B method tag. */
   verification?: Verification;
   /** Version lifecycle — set when a rule becomes obsolete/changed in a newer release. */
@@ -93,6 +100,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAP Help Portal — Packaging and Uploading Custom Plugins (POD 2.0): https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins",
     },
+    externalRefs: [
+      { title: "SAP Help — Packaging and Uploading Custom Plugins", url: "https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins" },
+    ],
     verification: {
       method: "manual",
       note: "Official SAP example shows modulePath (slash-notation) and type (dot-notation) both using the same namespace prefix, independent of the working directory name. Confirms the M0 rule that the namespace is defined in extension.json and must be used consistently.",
@@ -111,6 +121,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js#Widget.destroy",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -131,6 +145,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAP Help Portal — Packaging and Uploading Custom Plugins (POD 2.0): https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins",
     },
+    externalRefs: [
+      { title: "SAP Help — Packaging and Uploading Custom Plugins", url: "https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins" },
+    ],
     verification: {
       method: "manual",
       note: "SAP doc states: 'Make sure to compress your extension so that the extension.json file is at the root.' This requires all extension files to sit at the ZIP root — a wrapper subfolder nesting extension.json breaks this requirement.",
@@ -149,6 +166,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: propertyeditor/PropertyEditor.js#PropertyEditor._createLabel + propertyeditor/Property.js#Property.constructor",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PropertyEditor API", name: "PropertyEditor" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -165,6 +185,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (pod2-api); see verify-rules" },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "pod2-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -184,6 +207,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: propertyeditor/StringPropertyEditor.js#StringPropertyEditor.constructor",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "StringPropertyEditor API", name: "StringPropertyEditor" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -203,6 +229,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: context/PodContext.js#PodContext.#F",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -223,6 +252,9 @@ export const RULES: Rule[] = [
       source:
         "SAP official Widget sample uses this.getId(); POD sets widget id from config before _createView() — common-mistakes-imports.md",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+    ],
   },
   {
     id: "M7",
@@ -237,6 +269,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: context/PodContext.js#PodContext.#F + PodContext.getWhenAvailable + PodContext.clearWorkList",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -256,6 +291,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAP Help Portal — Packaging and Uploading Custom Plugins (POD 2.0): https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins",
     },
+    externalRefs: [
+      { title: "SAP Help — Packaging and Uploading Custom Plugins", url: "https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/packaging-and-uploading-custom-plugins" },
+    ],
     verification: {
       method: "manual",
       note: "SAP doc defines the valid extension.json schema: top-level 'widgets' and 'actions' arrays (either may be omitted). Each widget entry requires 'modulePath' and 'type'; optional fields are 'name', 'description', 'supportsProductionProcess' (boolean, default false). The type value should use dot-notation matching the slash-notation modulePath (recommended, not required).",
@@ -274,6 +312,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAP Help Portal — Add Widget Properties (help.sap.com/docs/.../8dbdab1343184bf19ed36cf26f6aaf08.html)",
     },
+    externalRefs: [
+      { title: "SAP Help — Add Widget Properties", url: "https://help.sap.com/docs/sap-digital-manufacturing/application-help-for-manage-pods-2-0/8dbdab1343184bf19ed36cf26f6aaf08" },
+    ],
   },
   {
     id: "M10",
@@ -288,6 +329,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 API — sap.m.VBox (no 'class' property) + sap.ui.core.Control.addStyleClass()",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.VBox", symbol: "sap.m.VBox" },
+      { kind: "ui5-api", title: "sap.ui.core.Control", symbol: "sap.ui.core.Control" },
+    ],
     verification: {
       method: "ui5-api",
       checks: [
@@ -311,6 +356,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 runtime: sap-ui-core.js (UI5 1.148.9) — define.amd management + bundled UMD libraries (URI.js, jQuery) using AMD detection",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.Core", symbol: "sap.ui.core.Core" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -328,6 +376,9 @@ export const RULES: Rule[] = [
     severityReason:
       "Not enumerated in a Phase 3 severity list; checked under Phase 3b/3d or the Prime Directive (error).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.PlacementType", symbol: "sap.m.PlacementType" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -366,6 +417,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js#Widget.destroy + context/PodContext.js#PodContext.unsubscribeAll",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -389,6 +444,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js#Widget.destroy",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -464,6 +522,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js#Widget.destroy",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -483,6 +544,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 API — sap.m.Table.columns (sap.m.Column) + sap.m.ColumnListItem.cells (sap.ui.core.Control)",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.Table", symbol: "sap.m.Table" },
+      { kind: "ui5-api", title: "sap.m.ColumnListItem", symbol: "sap.m.ColumnListItem" },
+    ],
     verification: {
       method: "ui5-api",
       checks: [
@@ -525,6 +590,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 API — sap.ui.core.Control.busy + busyIndicatorDelay (default 1000ms)",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.Control", symbol: "sap.ui.core.Control" },
+    ],
     verification: {
       method: "ui5-api",
       checks: [
@@ -548,6 +616,10 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: api/RestClient.js#RestClient.#l + api/ApiError.js + library-preload.js",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "RestClient API", name: "RestClient" },
+      { kind: "api-doc", title: "ApiError API", name: "ApiError" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -567,6 +639,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: context/PodContext.js#PodContext.subscribe",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -609,6 +684,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: context/PodContext.js — getSelectedWorkListItems + setSelectedWorkListItems confirmed",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -628,6 +706,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 binding framework convention: multi-part formatters receive undefined before data loads",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.base.ManagedObject", symbol: "sap.ui.base.ManagedObject" },
+    ],
     verification: {
       method: "convention",
       note: "SAPUI5 always calls multi-part formatters immediately on binding registration, before the model data arrives. All formatter arguments may be undefined/null at that point. Defensive checks are required to avoid 'undefined' in rendered text.",
@@ -697,6 +778,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js — getDisplayName, getDescription, getCategory are static methods read by POD Designer",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -714,6 +798,9 @@ export const RULES: Rule[] = [
     severityReason:
       "oView.setBusy() in an Action always targets the wrong scope (POD Shell view) — Error. BusyIndicator.show/hide in a Widget is downgradable: Warning when widget-scope was intended, not a finding when full-screen block is intentional.",
     provenance: { status: "verified", source: "SAP UI5 API sap.ui.core.BusyIndicator (sapui5.hana.ondemand.com)" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.BusyIndicator", symbol: "sap.ui.core.BusyIndicator" },
+    ],
   },
   {
     id: "M34",
@@ -726,6 +813,9 @@ export const RULES: Rule[] = [
     downgradable: true,
     severityReason: "Works in the happy path but is legacy, risky, or environment-dependent (Phase 3 → Warnings).",
     provenance: { status: "verified", source: "SAP UI5 API sap.ui.core.format.NumberFormat" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.format.NumberFormat", symbol: "sap.ui.core.format.NumberFormat" },
+    ],
   },
   {
     id: "M35",
@@ -741,6 +831,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: PodObject.js#PodObject.getI18nModel + context/PodContext.js#PodContext.applyCoreModelsTo",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -816,6 +909,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/LayoutWidget.js#LayoutWidget + widget/ControlWidget.js#ControlWidget.constructor",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "LayoutWidget API", name: "LayoutWidget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -847,6 +943,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "UI5 runtime 404 on sap/m/Item.js (1.136.15); cross-checked via get_ui5_api",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.Item", symbol: "sap.ui.core.Item" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -869,6 +968,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 ManagedObject.extend() behavior: no renderer in metadata → UI5 infers external renderer file",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.Control", symbol: "sap.ui.core.Control" },
+    ],
     verification: {
       method: "behavior",
       note: "SAPUI5 framework: when Control.extend() metadata has no `renderer` key, UI5 appends 'Renderer' to the class name and issues a synchronous GET for that file. In a POD 2.0 extension the renderer file does not exist → hard 404 → module load failure. Fix: pass renderer: null or renderer: {} to suppress the auto-load.",
@@ -887,6 +989,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 ManagedObject.validateProperty(): strict type checking throws on string-for-float",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.ManagedObject", symbol: "sap.ui.core.ManagedObject" },
+    ],
     verification: {
       method: "behavior",
       note: "ManagedObject.validateProperty() enforces strict type checks. A string like '1' fails validation for float/int properties even when it parses cleanly. Common migration trap: HTML5 code uses String() for CSS positioning; transliterating to UI5 microchart coordinates without removing the cast throws at runtime.",
@@ -906,6 +1011,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: library-preload.js#sap.dm.dme.pod2.widget.ComponentWidget",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "ComponentWidget API", name: "ComponentWidget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -942,6 +1050,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 XML view parser error-recovery: on parse failure, unresolved aggregation names are attempted as class lookups",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.mvc.XMLView", symbol: "sap.ui.core.mvc.XMLView" },
+    ],
     verification: {
       method: "behavior",
       note: "SAPUI5 XML view parser: when a fatal error occurs (e.g. missing IAsyncContentCreation, unknown property), the parser's error recovery path tries to resolve aggregation wrapper tags like <items> as class names → GET sap/m/items.js → 404. The 404 is always a cascade; the real error appears earlier in the console.",
@@ -959,6 +1070,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.ValueColor", symbol: "sap.m.ValueColor" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -982,6 +1096,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.suite.ui.microchart.LineMicroChartEmphasizedPoint", symbol: "sap.suite.ui.microchart.LineMicroChartEmphasizedPoint" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -1011,6 +1128,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 XMLTemplateProcessor: list bindings assert single template — attribute binding + aggregation wrapper conflict",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.mvc.XMLView", symbol: "sap.ui.core.mvc.XMLView" },
+    ],
     verification: {
       method: "behavior",
       note: "SAPUI5 XML view parser: specifying both an attribute-style aggregation binding (points='{path}') and an explicit <aggregation> wrapper with a child template for the SAME aggregation registers two templates → assertion 'list bindings support only a single template object'. Fix: use one form exclusively.",
@@ -1026,6 +1146,10 @@ export const RULES: Rule[] = [
     downgradable: true,
     severityReason: "Works in the happy path but is legacy, risky, or environment-dependent (Phase 3 → Warnings).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.FlexAlignItems", symbol: "sap.m.FlexAlignItems" },
+      { kind: "ui5-api", title: "sap.m.FlexJustifyContent", symbol: "sap.m.FlexJustifyContent" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -1048,6 +1172,9 @@ export const RULES: Rule[] = [
     severityReason:
       "Not enumerated in a Phase 3 severity list; checked under Phase 3b/3d or the Prime Directive (error).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.f.FlexibleColumnLayout", symbol: "sap.f.FlexibleColumnLayout" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -1068,6 +1195,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 sap.m.App: top-level shell control, renders as position:fixed/full-viewport — not embeddable",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.App", symbol: "sap.m.App" },
+    ],
     verification: {
       method: "behavior",
       note: "sap.m.App and sap.m.SplitApp are viewport-level shell controls: their root element is position:fixed and occupies the full viewport. Embedded inside a POD widget slot (bounded height/width), the control breaks out of the slot. Use sap.m.NavContainer for in-widget navigation instead.",
@@ -1148,6 +1278,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 ManagedObject.validateProperty(): numeric properties (float/int) reject strings",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.ui.core.ManagedObject", symbol: "sap.ui.core.ManagedObject" },
+    ],
     verification: {
       method: "behavior",
       note: "SAPUI5 standard controls for numeric display (NumericContent, BulletMicroChart, ProgressIndicator) require float/int properties. Storing pre-formatted strings like '85.4 %' in the JSONModel forces all downstream controls to use Text instead of their native numeric rendering — loses formatting, theming, and accessibility features.",
@@ -1167,6 +1300,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAPUI5 sap.suite.ui.microchart.BulletMicroChart: only 'press' event (whole-chart), no per-shape events",
     },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.suite.ui.microchart.BulletMicroChart", symbol: "sap.suite.ui.microchart.BulletMicroChart" },
+    ],
     verification: {
       method: "behavior",
       note: "BulletMicroChart (and other microcharts) expose only a whole-chart press event — no per-shape/per-point selectData events. Per-shape drill-down requires sap.viz.ui5.controls.VizFrame.",
@@ -1182,6 +1318,9 @@ export const RULES: Rule[] = [
     downgradable: false,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "machine-checked against bundled specs (ui5-api); see verify-rules" },
+    externalRefs: [
+      { kind: "ui5-api", title: "sap.m.MessageStrip", symbol: "sap.m.MessageStrip" },
+    ],
     verification: {
       method: "ui5-api",
       authoredAgainst: { dmRelease: "2608", ui5Version: "1.151.0" },
@@ -1203,6 +1342,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: runtime/PodRuntime.js#PodRuntime.createWidget",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodRuntime API", name: "sap.dm.dme.pod2.runtime.PodRuntime" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -1225,6 +1367,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: runtime/PodRuntime.js#PodRuntime.createWidget + PodRuntime.#f",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "PodRuntime API", name: "sap.dm.dme.pod2.runtime.PodRuntime" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },
@@ -1263,6 +1408,9 @@ export const RULES: Rule[] = [
     downgradable: true,
     severityReason: "Breaks at load/runtime or violates a non-negotiable POD framework contract (Phase 3 → Errors).",
     provenance: { status: "verified", source: "Notification subscribe keys + Logger API confirmed via get_api_doc" },
+    externalRefs: [
+      { kind: "api-doc", title: "Logger API", name: "Logger" },
+    ],
   },
   {
     id: "M72",
@@ -1278,6 +1426,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "SAP DM public REST specs (search_rest_apis/get_rest_api); internal surfaces are unversioned",
     },
+    externalRefs: [
+      { kind: "rest-api", title: "SAP DM Public REST APIs", service: "" },
+    ],
   },
   {
     id: "M73",
@@ -1294,6 +1445,7 @@ export const RULES: Rule[] = [
     },
     externalRefs: [
       { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { kind: "api-doc", title: "RestClient API", name: "RestClient" },
     ],
     verification: {
       method: "framework-source",
@@ -1314,6 +1466,7 @@ export const RULES: Rule[] = [
     provenance: { status: "verified", source: "get_api_doc PodContext — shared-context getter/subscribe surface" },
     externalRefs: [
       { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
     ],
   },
   {
@@ -1350,6 +1503,7 @@ export const RULES: Rule[] = [
     provenance: { status: "verified", source: "get_api_doc PodContext §getWhenAvailable/§subscribe" },
     externalRefs: [
       { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
     ],
   },
   {
@@ -1414,6 +1568,7 @@ export const RULES: Rule[] = [
     provenance: { status: "verified", source: "get_api_doc PodContext + basics.md §0 widget boundary" },
     externalRefs: [
       { title: "SAPUI5 Compatibility Rules and API Stability", url: "https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070" },
+      { kind: "api-doc", title: "PodContext API", name: "PodContext" },
     ],
   },
   {
@@ -1473,6 +1628,9 @@ export const RULES: Rule[] = [
       status: "verified",
       source: "POD2 framework: widget/Widget.js#Widget",
     },
+    externalRefs: [
+      { kind: "api-doc", title: "Widget API", name: "Widget" },
+    ],
     verification: {
       method: "framework-source",
       authoredAgainst: { frameworkRef: "UI5 1.148.9" },

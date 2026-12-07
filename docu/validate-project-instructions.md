@@ -771,7 +771,7 @@ provides — see lookup table below. Omit for findings where no structured alter
 official API may have driven the non-standard choice; omit this field entirely otherwise.}
 
 **Reference:** {For M73–M81: include the URLs from the lookup table below as inline markdown links.
-For other rules: include any URL from provenance if present; omit this field if no URL exists.}
+For other rules: check `rules-registry.md` for externalRefs. Include URL refs as inline markdown links; include api-doc/ui5-api refs as: `get_api_doc("ClassName")` / `get_ui5_api("symbol")`. Omit this field if no externalRefs exist.}
 
 **Why it's wrong:** {One or two sentences — the concrete runtime or architectural consequence.}
 
@@ -797,13 +797,13 @@ Use the values in this table to populate **Official alternative** and **Referenc
 
 | Rule | Official alternative | Reference |
 |------|---------------------|-----------|
-| M73 | `RestClientFactory` / `ApiClient` (typed HTTP client wrappers from the POD2 framework) | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
-| M74 | `PodContext.getState()` / `PodContext.subscribe()` for shared context access | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M73 | `RestClientFactory` / `ApiClient` (typed HTTP client wrappers from the POD2 framework) | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), `get_api_doc("RestClient")` |
+| M74 | `PodContext.getState()` / `PodContext.subscribe()` for shared context access | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), `get_api_doc("PodContext")` |
 | M75 | Widget lifecycle callbacks (`onBeforeRenderingPlugin`, `onAfterRenderingPlugin`) | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
-| M76 | `PodContext.subscribe()` for event-driven coordination; `onPluginButtonPress` for user-triggered flows | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M76 | `PodContext.subscribe()` for event-driven coordination; `onPluginButtonPress` for user-triggered flows | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), `get_api_doc("PodContext")` |
 | M77 | Standard SAPUI5 controls (`sap.m.*`, `sap.ui.layout.*`) declared in the XML view | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), [SAPUI5 Best Practices for Control Development](https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712) |
 | M78 | `RestClientFactory` for HTTP; `sap.ui.core.EventBus` for cross-widget events | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), [SAPUI5 Best Practices for Control Development](https://ui5.sap.com/#/topic/28fcd55b04654977b63dacbee0552712) |
-| M79 | `PodContext.getState()` or `PodEventBus` to read shared state | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
+| M79 | `PodContext.getState()` or `PodEventBus` to read shared state | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070), `get_api_doc("PodContext")` |
 | M80 | No documented alternative — mutation of another widget's controls is architecturally unsupported | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
 | M81 | `PodEventBus` / `PodContext.publish()` for triggering behavior in other widgets | [SAPUI5 Compatibility Rules and API Stability](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070) |
 

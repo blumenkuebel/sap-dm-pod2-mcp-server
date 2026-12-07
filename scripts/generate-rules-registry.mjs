@@ -60,7 +60,13 @@ export async function buildMarkdown() {
     const vbadge = r.verification?.checks?.length ? ` · 🔧 machine-checked (${r.verification.method})` : "";
     const fsbadge = r.verification?.method === "framework-source" ? " · 📄 source-verified" : "";
     const lbadge = r.lifecycle && r.lifecycle.status !== "current" ? ` · ⛔ ${r.lifecycle.status}` : "";
-    const refLinks = (r.externalRefs ?? []).map((ref) => `[${ref.title}](${ref.url})`).join(", ");
+    const refLinks = (r.externalRefs ?? []).map((ref) => {
+      if (!ref.kind || ref.kind === "url") return `[${ref.title}](${ref.url})`;
+      if (ref.kind === "api-doc")  return `\`get_api_doc("${ref.name}")\``;
+      if (ref.kind === "ui5-api")  return `\`get_ui5_api("${ref.symbol}")\``;
+      if (ref.kind === "rest-api") return ref.service ? `\`get_rest_api("${ref.service}")\`` : "`search_rest_apis`";
+      return "";
+    }).filter(Boolean).join(", ");
     const refStr = refLinks ? ` · 🔗 ${refLinks}` : "";
     return `| ${idLink} | ${cell(r.title)} | ${r.category} | ${sevIcon[r.severity]} | ${down} | ${provIcon[r.provenance.status]}${src}${vbadge}${fsbadge}${lbadge}${refStr} |`;
   });
