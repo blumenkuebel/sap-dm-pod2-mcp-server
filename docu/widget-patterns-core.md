@@ -1236,6 +1236,39 @@ _createDateCell(oColumnConfig, vBinding, fnFormatter)
 _createQuantityBulletChartCell(oBindPaths)
 ```
 
+**Composite identifier path:** pass `"sfc}/{version"` as `vBindPath` to display both fields separated by `/` (e.g. `SFC123/v2`):
+
+```javascript
+case MyWidget.Field.SfcVersion:
+    return this._createIdentifierCell(oColumnConfig, "sfc}/{version");
+```
+
+### TableWidget Toolbar Title Pattern
+
+Override `_createToolbarTitle()` to show a dynamic count in the table header without replacing the entire toolbar:
+
+```javascript
+class ReportedQuantityTableWidget extends TableWidget {
+    _createToolbarTitle() {
+        return new Title({
+            text: {
+                path: ModelPath.ReportedQuantityCount,
+                formatter: (iCount) => {
+                    return this.getI18nText("table.title", iCount || 0);
+                }
+            }
+        });
+    }
+}
+```
+
+**i18n.properties:**
+```properties
+table.title=Reported Quantities ({0})
+```
+
+Result: "Reported Quantities (25)" — count updates reactively. For custom toolbar buttons or more complex toolbar layouts, see [`enterprise-patterns.md`](enterprise-patterns.md#1-custom-toolbars-and-headerbar-integration).
+
 ---
 
 ---
@@ -1521,6 +1554,39 @@ _createDateCell(oColumnConfig, vBinding, fnFormatter)
 // Quantity bullet chart
 _createQuantityBulletChartCell(oBindPaths)
 ```
+
+**Composite identifier path:** pass `"sfc}/{version"` as `vBindPath` to display both fields separated by `/` (e.g. `SFC123/v2`):
+
+```javascript
+case MyWidget.Field.SfcVersion:
+    return this._createIdentifierCell(oColumnConfig, "sfc}/{version");
+```
+
+### TableWidget Toolbar Title Pattern
+
+Override `_createToolbarTitle()` to show a dynamic count in the table header without replacing the entire toolbar:
+
+```javascript
+class ReportedQuantityTableWidget extends TableWidget {
+    _createToolbarTitle() {
+        return new Title({
+            text: {
+                path: ModelPath.ReportedQuantityCount,
+                formatter: (iCount) => {
+                    return this.getI18nText("table.title", iCount || 0);
+                }
+            }
+        });
+    }
+}
+```
+
+**i18n.properties:**
+```properties
+table.title=Reported Quantities ({0})
+```
+
+Result: "Reported Quantities (25)" — count updates reactively. For custom toolbar buttons or more complex toolbar layouts, see [`enterprise-patterns.md`](enterprise-patterns.md#1-custom-toolbars-and-headerbar-integration).
 
 ---
 

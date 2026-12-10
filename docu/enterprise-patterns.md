@@ -22,6 +22,11 @@ This reference covers **truly advanced** patterns for complex UI scenarios and e
 9. [Contextual No-Data Messages](#9-contextual-no-data-messages)
 10. [Programmatic Table Selection and Focus](#10-programmatic-table-selection-and-focus)
 11. [JSDoc @extensible Markers](#11-jsdoc-extensible-markers)
+12. [Design Mode Mock Data Patterns](#12-design-mode-mock-data-patterns)
+13. [Primary/Fallback Property Pattern](#13-primaryfallback-property-pattern)
+14. [Library Destructuring for Enums](#14-library-destructuring-for-enums)
+15. [Utility Methods Pattern](#15-utility-methods-pattern)
+16. [Dynamic Table Binding with Conditional Sorting](#16-dynamic-table-binding-with-conditional-sorting)
 
 ---
 
@@ -837,6 +842,194 @@ class CustomTimerWidget extends BaseWidget {
 
 ---
 
+## 12. Design Mode Mock Data Patterns
+
+Widgets should provide sample data during design mode so users can configure layout and styling without connecting to a real system.
+
+### Pattern 1: Simple Placeholder
+
+```javascript
+async _fetchData() {
+    if (PodContext.isDesignMode()) {
+        return "Sample Data";  // Simple static value
+    }
+    return await ApiClient.getData();
+}
+```
+
+### Pattern 2: Load from File
+
+For complex mock data (tables, long text), store it in a file:
+
+```javascript
+async _fetchData() {
+    if (PodContext.isDesignMode()) {
+        const sUrl = sap.ui.require.toUrl("custom/namespace/data/mockData.json");
+        const oResponse = await fetch(sUrl);
+        return await oResponse.json();
+    }
+    return await ApiClient.getData();
+}
+```
+
+**File structure:**
+```
+your-plugin/
+├── extension.json
+├── widget/
+│   └── MyWidget.js
+└── data/
+    ├── mockData.json
+    └── sampleText.txt
+```
+
+### Pattern 3: Placeholder from Base Class
+
+```javascript
+if (PodContext.isDesignMode()) {
+    return ImageWidget.PLACEHOLDER_IMAGE_URL;
+}
+```
+
+**Best Practices:**
+1. ✅ Check `PodContext.isDesignMode()` FIRST in every fetch method
+2. ✅ Return synchronously when possible
+3. ✅ Provide realistic sample data
+4. ❌ Don't make real API calls in design mode
+5. ❌ Don't show errors in design mode
+
+---
+
+## 13. Primary/Fallback Property Pattern
+
+When data may exist in multiple forms (e.g., production UOM vs base UOM), use a primary/fallback pattern for robustness.
+
+### Common Scenario: UOM Handling
+
+Work list items may have quantities in:
+1. **Production UOM** — Preferred (`orderQuantityPlannedInProductionUom`)
+2. **Base UOM** — Fallback (`orderQuantityPlanned`)
+
+### Pattern
+
+```javascript
+_calculatePercent(oItem) {
+    return this._getPercentValue({
+        // Try production UOM first
+        target: oItem.orderQuantityPlannedInProductionUom,
+        actual: oItem.orderQuantityCompletedInProductionUom,
+        // Fall back to base UOM
+        targetFallback: oItem.orderQuantityPlanned,
+        actualFallback: oItem.orderQuantityCompleted
+    });
+}
+
+_formatDisplay(oItem) {
+    return this._getDisplayValue({
+        target: oItem.orderQuantityPlannedInProductionUom,
+        actual: oItem.orderQuantityCompletedInProductionUom,
+        uom: oItem.productionCommercialUom,
+        targetFallback: oItem.orderQuantityPlanned,
+        actualFallback: oItem.orderQuantityCompleted,
+        uomFallback: oItem.baseCommercialUom
+    });
+}
+```
+
+The `ProgressIndicatorWidget` base class provides `_getPercentValue()` and `_getDisplayValue()` helpers that implement the primary/fallback logic.
+
+**When to Use:**
+- ✅ Data may exist in multiple UOMs (production vs base)
+- ✅ Properties may be null/undefined in some contexts
+- ✅ Need robust handling across different POD pages
+
+Common cases: Quantity, Status text, Dates
+
+---
+
+## 14. Library Destructuring for Enums
+
+**Pattern:** Import a library once, destructure only the enums needed.
+
+```javascript
+import SapMLibrary from "sap/m/library";
+import SapUiCoreLibrary from "sap/ui/core/library";
+
+const { ListMode, ListType } = SapMLibrary;
+const { IconColor, Priority, TextAlign, ValueState } = SapUiCoreLibrary;
+
+// Clean usage throughout the class
+new Icon({ color: IconColor.Positive })
+// vs. repeating: SapUiCoreLibrary.IconColor.Positive every time
+```
+
+**Common Library Imports:**
+
+| Library | Commonly Destructured |
+|---------|----------------------|
+| `sap/m/library` | ListMode, ListType, MessageType, ButtonType, InputType, FlexAlignItems, FlexJustifyContent |
+| `sap/ui/core/library` | IconColor, Priority, TextAlign, ValueState, TitleLevel |
+
+---
+
+## 15. Utility Methods Pattern
+
+**Pattern:** Extract repetitive view-creation logic into focused helper methods.
+
+```javascript
+_createFormContainer(aConfig) {
+    return new FormContainer({
+        formElements: aConfig.map(c =>
+            this._createFormElement(c.label, c.text)
+        )
+    });
+}
+
+_createFormElement(sLabel, vText) {
+    return new FormElement({
+        label: new Label({ text: sLabel }),
+        fields: [new Text({ text: vText })]
+    });
+}
+```
+
+**When to Extract:**
+- ✅ Code repeated in three or more places
+- ✅ Clear, single responsibility
+- ✅ Improves readability of calling code
+
+---
+
+## 16. Dynamic Table Binding with Conditional Sorting
+
+**Pattern:** Apply sorting only when needed, building the binding info object dynamically.
+
+```javascript
+async _loadData() {
+    const oData = await ApiClient.getData();
+    this._oModel.setData(oData);
+
+    const oBindingInfo = {
+        path: "/items",
+        template: this._createItemTemplate()
+    };
+
+    // Only sort if multiple items
+    if (oData.items.length > 1) {
+        oBindingInfo.sorter = new Sorter("category");
+    }
+
+    this._oTable.bindItems(oBindingInfo);
+}
+```
+
+**Benefits:**
+- ✅ Avoids unnecessary sort overhead for single-item results
+- ✅ Flexible binding configuration built at runtime
+- ✅ Keeps binding logic close to data-loading code
+
+---
+
 ## Pattern Summary
 
 | Pattern | Use Case | Impact |
@@ -852,6 +1045,48 @@ class CustomTimerWidget extends BaseWidget {
 | Contextual No-Data | Guide users to fix prerequisites | Medium |
 | Table Selection | Accessibility, keyboard navigation | High |
 | @extensible | Document extension points | Low |
+| Design Mode Mock Data | Sample data for POD Designer (3 sub-patterns) | High |
+| Primary/Fallback Property | Robust UOM handling with fallback | High |
+| Library Destructuring | Clean enum imports from sap/m/library etc. | Low |
+| Utility Methods | Extract repetitive view creation into helpers | Low |
+| Dynamic Table Binding | Conditional sorting based on data | Medium |
+
+---
+
+## Critical Validation Checklist
+
+Before deploying any widget, verify:
+
+### Subscriptions
+- [ ] All subscriptions wrapped in `PodContext.isRunMode()` check
+- [ ] All subscriptions have corresponding unsubscribe in `onExit()`
+- [ ] Context binding (`this`) passed as third parameter to `subscribe()`
+
+### Memory Management
+- [ ] Dialogs have `afterClose: () => oDialog.destroy()`
+- [ ] No subscriptions without unsubscribe
+- [ ] No event handlers without detach
+
+### Type Safety
+- [ ] `instanceof` checks before accessing type-specific worklist properties
+- [ ] Defensive array checks (`Array.isArray() && length !== 0`)
+- [ ] JSDoc type casts for `getView()` and binding contexts
+
+### Design Mode Support
+- [ ] Mock data provided for design mode
+- [ ] No API calls in design mode
+- [ ] Subscriptions only in run mode
+
+### Error Handling
+- [ ] try-catch around all API calls
+- [ ] Errors logged with `Logger`
+- [ ] User-facing errors shown via `MessageHistory`
+- [ ] Busy indicators in `finally` blocks
+
+### Performance
+- [ ] State caching to avoid redundant API calls
+- [ ] Early exit checks in frequently-called methods
+- [ ] Multi-part bindings for computed display values
 
 ---
 
@@ -887,15 +1122,6 @@ class CustomTimerWidget extends BaseWidget {
 - Busy Indicators (#30)
 - flatMap (#33)
 
+Patterns #14, #15, #32, #34, #35 from `production-patterns-unified.md` are incorporated into this file as §12–§16.
+
 ---
-
-## Document Metadata
-
-**Optimization Stats:**
-- Original lines: 1,588
-- Optimized lines: ~800
-- Reduction: ~788 lines (50%)
-- Patterns consolidated into `widget-patterns-core.md` and `widget-patterns-advanced.md`: 16
-- Unique patterns kept: 11
-
-**Consolidation Date**: 2026-04-19

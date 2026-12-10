@@ -368,6 +368,98 @@ _createCell(oColumnConfig) {
 }
 ```
 
+---
+
+### 14. ObjectStatus Cell
+
+**Use Case**: Status fields with semantic color coding (Success/Error/Warning) — text only, no icon.
+
+```javascript
+_createStatusCell(oColumnConfig) {
+    return new ObjectStatus({
+        text: {
+            path: "status",
+            formatter: (sStatus) => {
+                switch (sStatus) {
+                    case "SENT_TO_S4":
+                    case "POSTED_IN_DM":
+                        return this.getI18nText("status.posted");
+                    case "CANCELLED_IN_DM":
+                        return this.getI18nText("status.cancelled");
+                    default:
+                        return "";
+                }
+            }
+        },
+        state: {
+            path: "status",
+            formatter: (sStatus) => {
+                if (sStatus === "CANCELLED_IN_DM") {
+                    return ValueState.Error;
+                }
+                return ValueState.Success;
+            }
+        }
+    });
+}
+```
+
+**Required Imports:**
+```javascript
+import ObjectStatus from "sap/m/ObjectStatus";
+import ValueState from "sap/ui/core/ValueState";
+```
+
+**Use When:** Status columns with semantic colors are the standard Fiori pattern. Use `ObjectStatus` for text + color; use `StatusIcon` (see #6) when you need an icon alongside text.
+
+---
+
+### 15. HBox Cell with Conditional Visibility
+
+**Use Case**: Multiple controls in one cell where only one is visible at a time, based on row data.
+
+```javascript
+_createReasonCodeCell(oColumnConfig) {
+    return new HBox({
+        items: [
+            // Show link if reason codes exist
+            new Link({
+                text: {
+                    path: "reasonCodes",
+                    formatter: (aReasonCodes) => aReasonCodes?.at(-1) || ""
+                },
+                visible: {
+                    path: "reasonCodes",
+                    formatter: (aReasonCodes) => Array.isArray(aReasonCodes) && aReasonCodes.length > 0
+                },
+                press: (oEvent) => this._onReasonCodeLinkPress(oEvent)
+            }),
+            // Show button if no reason code assigned
+            new Button({
+                type: ButtonType.Ghost,
+                text: this.getI18nText("assignReasonCode.button"),
+                visible: {
+                    parts: ["scrapActivityLogId", "reasonCodes", "status"],
+                    formatter: (sScrapId, aReasonCodes, sStatus) => {
+                        return sScrapId !== null &&
+                               !Array.isArray(aReasonCodes) &&
+                               sStatus !== "CANCELLED_IN_DM";
+                    }
+                },
+                press: (oEvent) => this._onAssignReasonCodePress(oEvent)
+            })
+        ]
+    });
+}
+```
+
+**Key Points:**
+- Controls in the HBox toggle `visible` based on row data — different from #13 (which returns a different control type per row)
+- Multi-part `visible` binding lets you combine several data properties for the visibility decision
+- Guard conditions must be mutually exclusive (prevent both controls showing simultaneously)
+
+**Use When:** A cell should show different actions or values depending on the row's current state — e.g. show "Assign" button when empty, show "View" link when filled.
+
 ## Performance Patterns
 
 ### Cell Factory Pattern
@@ -496,11 +588,13 @@ _createCell(oColumnConfig) {
 | Text | ⭐ | Simple display | Text |
 | Date | ⭐⭐ | Formatted dates | Text + DateTimeUtils |
 | Identifier | ⭐⭐ | Clickable links | Link |
-| Status | ⭐⭐⭐ | Icon + text | HBox + StatusIcon + Text |
+| Status (Icon+Text) | ⭐⭐⭐ | Icon + text | HBox + StatusIcon + Text |
+| ObjectStatus | ⭐⭐ | Semantic status colors (no icon) | ObjectStatus + ValueState |
 | Date Range | ⭐⭐⭐ | Start → end | Text + multi-part binding |
 | Bullet Chart | ⭐⭐⭐⭐ | Progress | BulletChart (via helper) |
 | Actions | ⭐⭐⭐⭐ | Buttons | HBox + CustomButton |
-| Composite | ⭐⭐⭐⭐⭐ | Complex layouts | VBox/HBox + multiple |
+| Composite (VBox) | ⭐⭐⭐⭐⭐ | Complex layouts | VBox/HBox + multiple |
+| HBox Conditional | ⭐⭐⭐ | Show/hide controls per row | HBox + visible binding |
 
 ---
 

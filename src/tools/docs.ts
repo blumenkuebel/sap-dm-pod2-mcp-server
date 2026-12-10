@@ -21,8 +21,10 @@ export function registerDocsTools(server: FastMCP): void {
     execute: async () => {
       const files = getPatternDocFiles();
       const descriptions: Record<string, string> = {
+        "action-patterns.md":
+          "POD 2.0 Actions: SfcExecutionAction, execute()-lifecycle, Phase Actions, PropertyEditor catalog, Cookbook patterns, extension.json, QUnit testing, MessageHistory API",
         "enterprise-patterns.md":
-          "11 advanced enterprise patterns (custom toolbars, authorization, dynamic columns, error handling with retry, async popovers, optimistic UI, master-detail navigation, warning dialogs, no-data messages, table selection, JSDoc extensibility)",
+          "Advanced enterprise patterns: custom toolbars, authorization checks, dynamic columns, error handling with retry, async popovers, optimistic UI, NavContainer navigation, warning dialogs, no-data guidance, table selection/focus, JSDoc extensibility, design-mode mock data, primary/fallback property, library destructuring, utility methods, dynamic table binding",
         "pod2-core-concepts.md": "POD2 Development Fundamentals – Architecture, Best Practices, extension structure",
         "binding-patterns.md": "Data binding patterns (multi-part, expression, formatter classes)",
         "cache-patterns.md": "Caching strategies for API data and computed values",
@@ -79,7 +81,7 @@ export function registerDocsTools(server: FastMCP): void {
           "Coarse SAP DM REST API overview by domain (handwritten summary). For accurate specs use get_rest_api instead.",
         "status-icon-control.md":
           "StatusIcon control reference — auto-binds icon/color/tooltip from SFC status codes",
-        "tablecell-patterns.md": "13 table cell types (text, date, status, actions, charts)",
+        "tablecell-patterns.md": "Table cell types: text, date, identifier, status (StatusIcon), ObjectStatus, bullet chart, action buttons, composite (VBox), conditional (type-switched), HBox conditional visibility — with Quick Reference matrix",
         "tablewidget-complete.md": "Complete TableWidget guide with pagination and selection sync",
         "tree-patterns.md": "Tree control patterns (hierarchical data display)",
         "mdo-extractor-reference.md": "MDO Extractor OData V4 entity reference",
