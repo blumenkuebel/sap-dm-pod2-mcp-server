@@ -39,7 +39,29 @@ Specialised patterns for specific use cases:
 - **IntegrationWidget Pattern**
 - **Widget Type Selection Guide**
 
+## Actions Reference ([`action-patterns.md`](action-patterns.md))
+
+For stateless execution components (button-triggered operations):
+- **SfcExecutionAction** — base class for all SFC operations
+- **Phase Actions** — StartPhaseAction / CompletePhaseAction
+- **Complete Action Template** — full StartAction with validate/build/execute
+- **Property Editor Catalog** — Boolean, String, Integer, Dropdown
+- **Cookbook Patterns** — simple execution, confirmation dialog, partial success
+- **extension.json for Actions**
+- **Testing Actions** — QUnit + sinon sandbox
+
+## Line Monitor Reference ([`linemonitor-patterns.md`](linemonitor-patterns.md))
+
+For widgets in the SAP DM 2611 Line Monitor POD:
+- **LineMonitorModelPath** — LM-specific context paths (WorkCenter, TimeRange, CurrentShifts)
+- **IndicatorSubscriptionManager** — real-time WebSocket indicator data
+- **IndicatorApiClient** — available indicator metadata at design time
+- **IndicatorValueHelpPropertyEditor** — property editor for indicator selection
+- **WidgetCategory.LineMonitor** — correct category for LM widgets
+
 ---
 
 > Use `get_pattern_doc({ name: "widget-patterns-core" })` or
-> `get_pattern_doc({ name: "widget-patterns-advanced" })` to load content.
+> `get_pattern_doc({ name: "widget-patterns-advanced" })` for widget templates,
+> `get_pattern_doc({ name: "action-patterns" })` for Actions,
+> `get_pattern_doc({ name: "linemonitor-patterns" })` for Line Monitor widgets.

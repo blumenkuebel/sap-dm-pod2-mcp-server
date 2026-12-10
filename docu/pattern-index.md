@@ -27,7 +27,7 @@ Quick reference index organized by widget type, use case, technical pattern, and
 | TableWidget Complete | tablewidget-complete.md | ⭐⭐⭐⭐ | Full-featured with pagination |
 | Growing Table | widget-patterns-index.md | ⭐⭐⭐⭐ | GrowingJSONModel pagination |
 | Custom Toolbar | enterprise-patterns.md | ⭐⭐⭐⭐ | Override _createToolbar() |
-| Complex Cells | tablecell-patterns.md | ⭐⭐⭐⭐ | 13 cell types (text, date, actions, charts) |
+| Complex Cells | tablecell-patterns.md | ⭐⭐⭐⭐ | Cell types: text, date, status, ObjectStatus, actions, charts, conditional |
 | Selection Sync | common-mistakes-index.md | ⭐⭐⭐⭐⭐ | Bidirectional PodContext sync |
 
 ### ContentHandler Patterns
@@ -37,6 +37,19 @@ Quick reference index organized by widget type, use case, technical pattern, and
 | Custom Dialog | enterprise-patterns.md | ⭐⭐⭐⭐ | Extend sap.m.Dialog directly |
 | Form Validation | form-patterns.md | ⭐⭐⭐⭐⭐ | Real-time validation patterns |
 
+### Action Patterns
+| Pattern | File | Complexity | Description |
+|---------|------|------------|-------------|
+| SfcExecutionAction | action-patterns.md | ⭐⭐⭐ | Base class for all SFC button operations |
+| Phase Actions | action-patterns.md | ⭐⭐⭐ | StartPhaseAction / CompletePhaseAction |
+| Action + Widget combined | action-patterns.md | ⭐⭐⭐⭐ | Shared extension.json with both types |
+
+### Line Monitor Patterns (SAP DM 2611)
+| Pattern | File | Complexity | Description |
+|---------|------|------------|-------------|
+| LM Widget | linemonitor-patterns.md | ⭐⭐⭐⭐ | Full Line Monitor widget with IndicatorSubscriptionManager |
+| Indicator Subscription | linemonitor-patterns.md | ⭐⭐⭐⭐ | Real-time WebSocket indicator data |
+
 ---
 
 ## By Use Case
@@ -44,7 +57,7 @@ Quick reference index organized by widget type, use case, technical pattern, and
 ### Data Display
 - [Basic Table](widget-patterns-core.md#tablewidget-complete-pattern-for-complex-tables) - Simple data table
 - [Growing Table](widget-patterns-advanced.md#pagination-pattern) - Paginated table
-- [Table Cells](tablecell-patterns.md) - 13 cell types
+- [Table Cells](tablecell-patterns.md) - cell types (text, date, status, ObjectStatus, actions, charts, conditional)
 - [No-Data Messages](enterprise-patterns.md#9-contextual-no-data-messages) - Context-aware messages
 
 ### Data Input & Forms
@@ -68,14 +81,15 @@ Quick reference index organized by widget type, use case, technical pattern, and
 
 ### User Interaction
 - [Button Actions](widget-patterns-core.md#controlwidget-pattern-for-single-controls) - Button press handlers
+- [SFC Actions](action-patterns.md) - SfcExecutionAction trigger, Phase Actions
 - [HotKey Shortcuts](hotkey-patterns.md) - Keyboard shortcuts via HotKeyManager
 - [Popover](enterprise-patterns.md#5-async-popover-with-lifecycle-management) - Async popovers
 - [Warning Dialogs](enterprise-patterns.md#8-warning-dialogs-with-custom-actions) - Custom actions
 - [Dynamic Enabling](enterprise-patterns.md#2-authorization-based-ui-state-management) - Authorization checks
 
 ### Enumerations & Constants
-- [Enumerations Reference](pod2-enumerations-reference.md) - All 23 framework enums (SFCStatus, WorkListType, ResourceStatus, ...)
-- [ModelPath Reference](podcontext-model-paths.md) - All 39 PodContext model paths with types
+- [Enumerations Reference](pod2-enumerations-reference.md) - Framework enums (SFCStatus, WorkListType, ResourceStatus, ...)
+- [ModelPath Reference](podcontext-model-paths.md) - PodContext model paths with types
 - [StatusIcon Control](status-icon-control.md) - SFC status icon/color mapping in worklist
 
 ---
@@ -191,6 +205,8 @@ Specific to TableWidget:
 **Paginate data** → [Growing Table](widget-patterns-advanced.md#pagination-pattern) ⭐⭐⭐⭐
 **Custom table columns** → [Dynamic Columns](enterprise-patterns.md#3-dynamic-column-creation) ⭐⭐⭐⭐
 
+**Trigger a button action (SFC)** → [SfcExecutionAction](action-patterns.md) ⭐⭐⭐
+**Build a Line Monitor widget** → [Line Monitor Patterns](linemonitor-patterns.md) ⭐⭐⭐⭐
 **Validate input** → [Form Validation](form-patterns.md#complex-form-validation-) ⭐⭐⭐⭐⭐
 **Handle errors** → [Error Handling](enterprise-patterns.md#4-advanced-error-handling-with-retry-logic) ⭐⭐⭐⭐⭐
 **Share data** → [Data Delegates](podcontext-model-paths.md#subscribe-patterns) ⭐⭐⭐⭐
@@ -222,18 +238,20 @@ Specific to TableWidget:
 
 ## File Quick Reference
 
-| File | Focus | Patterns Count |
-|------|-------|----------------|
-| widget-patterns-index.md | Router → core / advanced | index only (start here for widget templates) |
+| File | Focus | Notes |
+|------|-------|-------|
+| widget-patterns-index.md | Router → core / advanced / actions / linemonitor | index only (start here for widget templates) |
 | widget-patterns-core.md | Core widget templates | ControlWidget, LayoutWidget, TableWidget, timers, i18n |
 | widget-patterns-advanced.md | Advanced widget patterns | SAP DM API integration, pagination, API examples |
-| tablewidget-complete.md | Complete TableWidget | 1 comprehensive guide |
-| tablecell-patterns.md | Table cells | 13 cell types |
-| binding-patterns.md | Bindings & formatters | 6 binding patterns |
-| enterprise-patterns.md | Enterprise patterns | 11 advanced patterns |
-| form-patterns.md | Forms & validation | 5 form patterns |
+| action-patterns.md | POD 2.0 Actions | SfcExecutionAction, Phase Actions, PropertyEditor catalog, QUnit testing |
+| linemonitor-patterns.md | Line Monitor (SAP DM 2611) | IndicatorSubscriptionManager, LineMonitorModelPath, LM widget template |
+| tablewidget-complete.md | Complete TableWidget | comprehensive guide |
+| tablecell-patterns.md | Table cells | text, date, status, ObjectStatus, actions, charts, conditional — with Quick Reference matrix |
+| binding-patterns.md | Bindings & formatters | multi-part, expression, formatter classes |
+| enterprise-patterns.md | Enterprise patterns | custom toolbars, auth, columns, mock data, UOM, enums, utilities, dynamic binding |
+| form-patterns.md | Forms & validation | form patterns |
 | common-mistakes-*.md | Error prevention | documented mistakes by category + fixes |
-| delegate-architecture.md | Delegates | 8 official delegates |
+| delegate-architecture.md | Delegates | official data delegates |
 | pod2-public-api-pattern.md | REST API calls | RestClient, ApiPaths, URL resolution |
 | podcontext-model-paths.md | PodContext model paths | standard paths + subscribe patterns |
 | pod2-enumerations-reference.md | Framework enumerations | internal enum value sets (⚠ internal ≠ Public-API) |
@@ -244,6 +262,7 @@ Specific to TableWidget:
 
 ## Version History
 
+- **v1.3.0** (2026-12-10): Added action-patterns.md, linemonitor-patterns.md; extended enterprise-patterns.md (§12–§16), tablecell-patterns.md (§14–§15), widget-patterns-core.md; removed stale counts from prose
 - **v1.2.0** (2026-06-19): Added podcontext-model-paths.md, pod2-enumerations-reference.md, hotkey-patterns.md
 - **v1.1.0** (2026-04-29): Added pod2-public-api-pattern.md (REST API calling pattern)
 - **v1.0.0** (2026-04-18): Initial pattern index created
