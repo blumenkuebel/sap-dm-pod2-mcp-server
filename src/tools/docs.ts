@@ -23,6 +23,12 @@ export function registerDocsTools(server: FastMCP): void {
       const descriptions: Record<string, string> = {
         "action-patterns.md":
           "POD 2.0 Actions: SfcExecutionAction, execute()-lifecycle, Phase Actions, PropertyEditor catalog, Cookbook patterns, extension.json, QUnit testing, MessageHistory API",
+        "notification-patterns.md":
+          "POD 2.0 WebSocket notifications: PodNotificationWebSocket, ManagedSubscription, EventType enum (SFC_START/COMPLETE, RESOURCE_STATUS_CHANGE, OPERATION_COMPLETE, 22 events with exact strings), Filter (fluent API) — real-time backend event subscriptions",
+        "utilities-reference.md":
+          "POD 2.0 static utility classes: DateTimeUtils (timezone-safe now/startOfDay/endOfDay/localeDate/Time/DateTime/parseDateProperties), Utilities (array helpers, sorting, ID, visibility, module loading), Logger, ValidationUtils (quantity input), DialogUtils (showInputDialog), LanguageUtils",
+        "podcontext-api-reference.md":
+          "Full PodContext API: mode guards (isRunMode/isEdge/isCloud), all getters (plant, session, selection, WorkList, ops, QI), adaptive selection pattern, WorkListItem/OperationActivity/Resource object structures, getWhenAvailable(), multi-path subscribe, ModelPath constants table with actual path strings, common mistakes",
         "linemonitor-patterns.md":
           "Line Monitor (SAP DM 2611): LineMonitorModelPath, IndicatorSubscriptionManager (real-time WebSocket), IndicatorApiClient, WidgetCategory.LineMonitor, IndicatorValueHelpPropertyEditor — complete minimal LM widget example",
         "enterprise-patterns.md":
