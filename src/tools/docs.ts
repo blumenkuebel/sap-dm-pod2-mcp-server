@@ -23,6 +23,8 @@ export function registerDocsTools(server: FastMCP): void {
       const descriptions: Record<string, string> = {
         "action-patterns.md":
           "POD 2.0 Actions: SfcExecutionAction, execute()-lifecycle, Phase Actions, PropertyEditor catalog, Cookbook patterns, extension.json, QUnit testing, MessageHistory API",
+        "linemonitor-patterns.md":
+          "Line Monitor (SAP DM 2611): LineMonitorModelPath, IndicatorSubscriptionManager (real-time WebSocket), IndicatorApiClient, WidgetCategory.LineMonitor, IndicatorValueHelpPropertyEditor — complete minimal LM widget example",
         "enterprise-patterns.md":
           "Advanced enterprise patterns: custom toolbars, authorization checks, dynamic columns, error handling with retry, async popovers, optimistic UI, NavContainer navigation, warning dialogs, no-data guidance, table selection/focus, JSDoc extensibility, design-mode mock data, primary/fallback property, library destructuring, utility methods, dynamic table binding",
         "pod2-core-concepts.md": "POD2 Development Fundamentals – Architecture, Best Practices, extension structure",
