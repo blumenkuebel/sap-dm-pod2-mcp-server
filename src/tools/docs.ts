@@ -66,7 +66,9 @@ export function registerDocsTools(server: FastMCP): void {
           "Mapping table: every Chart.js / d3 / plotly / echarts / apexcharts chart type → SAPUI5 target control",
         "html5-migration-guide.md":
           "Mechanical before/after rewrites for HTML5 → POD 2.0 migrations: fetch → ODataV4Client, setInterval → Timer pattern, etc.",
-        "delegate-architecture.md": "8 official data delegates (WorkList, DataCollection, etc.)",
+        "delegate-architecture.md": "Delegate architecture patterns, initialization lifecycle, request management, pagination, loading states, complete delegate template — for public method signatures see delegates-reference.md",
+        "delegates-reference.md":
+          "POD 2.0 delegate public API: WorkListDelegate (refresh/refreshInBackground/refreshStaleSfcs/fetchNextPage), OperationActivityDelegate (setAutoSelect), ActivityConfirmationDelegate, QuantityConfirmationDelegate, WorkInstructionDelegate (loadWorkInstructionElements), QualityInspectionDelegate — comparison table, import paths, common mistakes",
         "dialog-patterns.md": "Dialog creation, lifecycle, and destruction patterns",
         "extension-json-schema.md":
           "extension.json manifest – JSON schema, naming conventions, file structure, common mistakes",
