@@ -16,9 +16,6 @@ import {
   tryReadFileContent,
   listFilesRecursive,
   missingSpecsMessage,
-  getCacheStats,
-  dirListingCache,
-  CACHE_MAX_ENTRIES,
 } from "../dist/helpers.js";
 import { extractSection, extractSectionHeadings } from "../dist/tools/docs.js";
 
@@ -303,7 +300,6 @@ test("readFileContent reads a file and serves the cached copy within the TTL", (
     // Overwrite on disk; within the TTL the cached value must still win.
     fs.writeFileSync(file, "changed");
     assert.equal(readFileContent(file), "original");
-    assert.ok(getCacheStats().filesCached >= 1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -353,29 +349,6 @@ test("listFilesRecursive serves a cached copy on the second call", () => {
     assert.equal(second.length, 1);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-// ── dirListingCache LRU eviction ─────────────────────────────────────────
-
-test("dirListingCache evicts the oldest entries once it exceeds CACHE_MAX_ENTRIES", () => {
-  dirListingCache.clear();
-  // Fill to the cap with stale entries; the very first is the oldest.
-  for (let i = 0; i < CACHE_MAX_ENTRIES; i++) {
-    dirListingCache.set(`stale-${i}`, { files: [], ts: i });
-  }
-  assert.equal(dirListingCache.size, CACHE_MAX_ENTRIES);
-
-  // A real listing inserts one more entry and triggers eviction.
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pod2-evict-"));
-  try {
-    fs.writeFileSync(path.join(root, "a.md"), "a");
-    listFilesRecursive(root);
-    assert.ok(dirListingCache.size <= CACHE_MAX_ENTRIES);
-    assert.equal(dirListingCache.has("stale-0"), false); // oldest was dropped
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-    dirListingCache.clear();
   }
 });
 

@@ -9,11 +9,11 @@ export const READONLY_ANNOTATIONS = { readOnlyHint: true, openWorldHint: false }
 // Caching
 // ═══════════════════════════════════════════════════════════════════════
 
-export const CACHE_TTL_MS = 60_000; // 1 minute
-export const CACHE_MAX_ENTRIES = 500;
+const CACHE_TTL_MS = 60_000; // 1 minute
+const CACHE_MAX_ENTRIES = 500;
 
 const fileContentCache = new Map<string, { content: string; ts: number }>();
-export const dirListingCache = new Map<string, { files: string[]; ts: number }>();
+const dirListingCache = new Map<string, { files: string[]; ts: number }>();
 
 function evictOldest(cache: Map<string, { ts: number; [key: string]: unknown }>): void {
   if (cache.size <= CACHE_MAX_ENTRIES) return;
@@ -41,13 +41,6 @@ function cachedDirListing(cacheKey: string, compute: () => string[] | null): str
   dirListingCache.set(cacheKey, { files, ts: now });
   evictOldest(dirListingCache);
   return files;
-}
-
-export function getCacheStats() {
-  return {
-    filesCached: fileContentCache.size,
-    dirsCached: dirListingCache.size,
-  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -683,20 +676,13 @@ export type Ui5LibSpec = {
  * from files in `docu/ui5-api-specs/`. Cached like other dir listings.
  */
 export function getUi5ApiLibraries(): string[] {
-  const cacheKey = "__ui5ApiLibs__";
-  const now = Date.now();
-  const cached = dirListingCache.get(cacheKey);
-  if (cached && now - cached.ts < CACHE_TTL_MS) return cached.files;
-
-  if (!fs.existsSync(UI5_API_SPECS_DIR)) return [];
-  const files = fs
-    .readdirSync(UI5_API_SPECS_DIR)
-    .filter((f) => f.endsWith(".api.json"))
-    .map((f) => f.replace(/\.api\.json$/, ""))
-    .sort();
-
-  dirListingCache.set(cacheKey, { files, ts: now });
-  return files;
+  return cachedListing("__ui5ApiLibs__", UI5_API_SPECS_DIR, (dir) =>
+    fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".api.json"))
+      .map((f) => f.replace(/\.api\.json$/, ""))
+      .sort(),
+  );
 }
 
 /**

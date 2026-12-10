@@ -26,7 +26,6 @@ sap-dm-pod2-mcp-server/
 │   ├── index.ts              ← FastMCP init + transport startup + optional bearer auth
 │   ├── config.ts             ← Paths, VERSION, PORT, LOG_LEVEL, release defaults
 │   ├── helpers.ts            ← File I/O, caching, TF-IDF search, OpenAPI slicing
-│   ├── logging.ts            ← Log level helpers
 │   ├── tools/                ← 9 tool modules (guidelines, docs, api-docs, rest-api,
 │   │                           ui5-api, search, examples, mdo, validate)
 │   ├── resources/docs.ts     ← 3 static resources + 3 URI templates

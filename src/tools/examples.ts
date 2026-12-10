@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { z } from "zod";
 import { BASE_DIR } from "../config.js";
-import { readFileContent, safePath, isTextFile, READONLY_ANNOTATIONS } from "../helpers.js";
+import { readFileContent, safePath, isTextFile, listFilesRecursive, READONLY_ANNOTATIONS } from "../helpers.js";
 
 const EXAMPLES_DIR = path.join(BASE_DIR, "examples");
 
@@ -27,7 +27,7 @@ export function registerExamplesTools(server: FastMCP): void {
       const sections: string[] = [];
       for (const dir of entries) {
         const pluginDir = path.join(EXAMPLES_DIR, dir.name);
-        const files = listPluginFiles(pluginDir, "");
+        const files = listFilesRecursive(pluginDir, "");
         const readmePath = path.join(pluginDir, "README.md");
         let description = "";
         if (fs.existsSync(readmePath)) {
@@ -91,12 +91,12 @@ export function registerExamplesTools(server: FastMCP): void {
           throw new UserError(`[Error: Invalid file path "${file}" – path traversal not allowed.]`);
         }
         if (!fs.existsSync(filePath)) {
-          const allFiles = listPluginFiles(pluginPath, "");
+          const allFiles = listFilesRecursive(pluginPath, "");
           return `File "${file}" not found in ${plugin}.\n\nAvailable files:\n${allFiles.join("\n")}`;
         }
         return `// ═══ ${plugin}/${file} ═══\n\n${readFileContent(filePath)}`;
       }
-      const allFiles = listPluginFiles(pluginPath, "");
+      const allFiles = listFilesRecursive(pluginPath, "");
       const textFiles = allFiles.filter((f) => isTextFile(f) || f.endsWith(".json") || f.endsWith(".properties"));
 
       // Guard against dumping a large extension whole (the host may truncate an
@@ -128,20 +128,4 @@ export function registerExamplesTools(server: FastMCP): void {
       return `# ${plugin} – Complete Source (${textFiles.length} files)\n\n${sections.join("\n\n" + "─".repeat(70) + "\n\n")}`;
     },
   });
-}
-
-function listPluginFiles(dir: string, prefix: string): string[] {
-  const results: string[] = [];
-  if (!fs.existsSync(dir)) return results;
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue;
-    const relPath = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) {
-      results.push(...listPluginFiles(path.join(dir, entry.name), relPath));
-    } else {
-      results.push(relPath);
-    }
-  }
-  return results;
 }

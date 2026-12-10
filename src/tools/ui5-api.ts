@@ -23,7 +23,7 @@ function readUi5Meta(): { source: string; version: string } {
   try {
     const metaPath = path.join(DOCU_DIR, "ui5-api-specs", "_meta.json");
     if (fs.existsSync(metaPath)) {
-      const m = JSON.parse(fs.readFileSync(metaPath, "utf8")) as { source?: string; version?: string };
+      const m = JSON.parse(readFileContent(metaPath)) as { source?: string; version?: string };
       return { source: m.source ?? "openui5", version: m.version ?? DEFAULT_UI5_VERSION };
     }
   } catch {

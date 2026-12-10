@@ -73,9 +73,3 @@ export function getCapabilitiesText(): string {
   const body = buildCapabilities(counts);
   return isDegraded(counts) ? DEGRADED_BANNER + body : body;
 }
-
-// Back-compat exports so existing importers that read the module-level
-// constant still work. These are one-shot snapshots at first import —
-// prefer the getters above for anything user-facing.
-export const GUIDELINES_TEXT = getGuidelinesText();
-export const CAPABILITIES_TEXT = getCapabilitiesText();
