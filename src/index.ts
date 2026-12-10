@@ -111,6 +111,7 @@ export function createServer(): FastMCP {
       path: "/health",
       message: "ok",
     },
+    roots: { enabled: false },
   });
 
   registerGuidelinesTools(server);
